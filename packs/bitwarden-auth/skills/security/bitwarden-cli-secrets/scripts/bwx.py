@@ -101,7 +101,8 @@ def keychain_set(token: str) -> None:
         raise BwxError("no OS keychain found (macOS Keychain or libsecret `secret-tool`); "
                        "export BW_SESSION in your own shell instead", 5)
     if proc.returncode or keychain_get() != token:
-        raise BwxError("could not store the session in the OS keychain", 5)
+        detail = " ".join(proc.stderr.split()).replace(token, "[session]")[-240:]
+        raise BwxError(f"could not store the session in the OS keychain: {detail}".rstrip(": "), 5)
 
 
 def keychain_clear() -> None:
@@ -330,7 +331,17 @@ def cmd_unlock(_: argparse.Namespace) -> int:
         raise BwxError("unlock failed: wrong master password, or bw could not reach the server", 3) from None
     finally:
         del password
-    keychain_set(token)
+    try:
+        keychain_set(token)
+    except BwxError as exc:
+        if sys.platform != "darwin" or "-25308" not in str(exc):
+            raise
+        # Over SSH the login keychain stays locked; unlock it with the Mac login password, then retry.
+        print("The macOS login keychain is locked in this session (SSH). Unlock it with your Mac login password:",
+              file=sys.stderr)
+        if subprocess.run(["security", "unlock-keychain"]).returncode:
+            raise BwxError("login keychain stayed locked; the Bitwarden session was not stored", 5) from None
+        keychain_set(token)
     print(f"vault unlocked; the session is in the OS keychain (service {SERVICE}). `bwx lock` clears it.")
     return 0
 

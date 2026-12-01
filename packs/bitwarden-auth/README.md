@@ -15,7 +15,10 @@ the model ever seeing them. Everything comes from your Bitwarden vault. The free
 - Hermes Agent, and Python 3.9+ (`python3`)
 - A Bitwarden account and the Bitwarden CLI: `brew install bitwarden-cli` or `npm install -g @bitwarden/cli`
 - For passkeys: the Bitwarden browser extension, installed and logged in, in the browser Hermes drives
-- macOS Keychain, or on Linux `secret-tool` (libsecret), to keep the CLI session between runs
+- macOS Keychain, or on Linux `secret-tool` (libsecret), to keep the CLI session between runs.
+  On a Mac reached over SSH the login keychain is locked; `bwx unlock` notices and asks for your
+  Mac login password (`security unlock-keychain`) before storing the session. Hermes itself runs in
+  your desktop session, where the keychain is already unlocked.
 
 ## Install
 
