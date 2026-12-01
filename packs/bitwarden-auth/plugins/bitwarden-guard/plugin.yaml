@@ -1,0 +1,12 @@
+name: bitwarden-guard
+version: 0.1.0
+manifest_version: 2
+description: >-
+  Keeps password-manager secrets out of the model's context. Blocks terminal and code calls that would
+  print Bitwarden items, vault sessions, keychain secrets or .env files, and asks you before the agent
+  writes code that reads them. Steers the agent to `bwx run` and Hermes' browser vault instead.
+author: oh-my-hermes contributors
+license: MIT
+tags: [security, bitwarden, secrets, passwords]
+provides_hooks:
+  - pre_tool_call
